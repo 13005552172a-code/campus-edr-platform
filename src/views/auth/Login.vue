@@ -40,10 +40,11 @@
 // 登录，注册，跳转态势大盘
 // 登录：{用户名，账号，角色 }
 import { ElMessage } from 'element-plus'
-import { ref } from 'vue'
+import { ref, onMounted  } from 'vue'
 import { useRouter } from 'vue-router'
 import { setStorage, } from '../../utils/storage'
 import { getAllUsers } from '../../mock/data/user'
+import axios from 'axios'
 const router=useRouter()
 const LoginForm=ref({
   username:'',
@@ -55,7 +56,19 @@ const loginRules=ref({//失去焦点触发
   password:[{required:true,message:'请输入密码',trigger:'blur'}],
   role:[{required:true,message:'请选择角色',trigger:'change'}]
 })
-
+onMounted(async()=>{
+  try{
+  const res=await axios.get('/user/userinfo')
+  console.log('123');
+  
+  console.log(res.data)
+  }catch(err){
+    console.error(res);
+    console.log('456');
+    
+  }
+  
+})
 // const fixedUsers = [
 //   // 超级管理员
 //   { username: 'super_admin', password: '123456', role: 'superAdmin', name: '系统超管' },

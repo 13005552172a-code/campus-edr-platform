@@ -1,7 +1,7 @@
 <template>
   <el-container style="height: 100vh;">
     <!-- 侧边栏 -->
-    <el-aside   width="200px" class="sidebar">
+    <el-aside width="200px" class="sidebar">
       <el-menu
         default-active="/dashboard"
         class="el-menu-vertical-demo"
@@ -11,30 +11,29 @@
         router
       >
         <el-menu-item index="/dashboard">安全态势大盘</el-menu-item>
-        <el-sub-menu  index="/asset">
+        <el-sub-menu index="/asset">
           <template #title>
             <i class="el-icon-office-building"></i>
             <span>资产管理</span>
           </template>
-          <el-menu-item v-if="user?.role==='admin'||'superAdmin'" index="/asset/building">楼宇机房管理</el-menu-item>
-          <el-menu-item v-if="user?.role==='admin'||'superAdmin'" index="/asset/device">终端设备管理</el-menu-item>
-          <el-menu-item v-if="user?.role==='admin'||'superAdmin'" index="/alert/list">行为警告中心</el-menu-item>
-          <el-menu-item v-if="user?.role==='superAdmin'" index="/system/role" ><span>权限管理</span></el-menu-item>
+          <el-menu-item v-if="user?.role==='admin'||user?.role==='superAdmin'" index="/asset/building">楼宇机房管理</el-menu-item>
+          <el-menu-item v-if="user?.role==='admin'||user?.role==='superAdmin'" index="/asset/device">终端设备管理</el-menu-item>
+          <el-menu-item v-if="user?.role==='admin'||user?.role==='superAdmin'" index="/alert/list">行为告警中心</el-menu-item>
+          <el-menu-item v-if="user?.role==='superAdmin'" index="/system/role"><span>权限管理</span></el-menu-item>
+          <el-menu-item v-if="user?.role==='superAdmin'" index="/dispose/operation"><span>处置中心</span></el-menu-item>
         </el-sub-menu>
-        <!-- 仅超管可见 -->
-
       </el-menu>
     </el-aside>
 
-    <!-- 右侧内容区（头部+主体） -->
+    <!-- 右侧内容区（头部+主内容） -->
     <el-container>
       <el-header class="header">
         <div class="header-title">校园EDR智能端点检测与响应平台</div>
         <div class="user-info">
-          <el-button v-if="user" type="danger" @click="reLogin">退出登录</el-button>
+          <span>{{ user?.username }}</span>
+          <el-button type="danger" @click="reLogin">退出登录</el-button>
         </div>
       </el-header>
-      <!-- 核心：在这里嵌入路由出口，显示不同页面内容 -->
       <el-main class="main-content">
         <router-view />
       </el-main>
@@ -44,14 +43,13 @@
 
 <script setup>
 import { onMounted, ref } from 'vue';
-import { getStorage, removeStorage } from '../../utils/storage'; 
 import { useRouter } from 'vue-router';
+import { getStorage, removeStorage } from '../../utils/storage';
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
 const user = ref(null);
 
-// 渲染前获取用户信息
 onMounted(() => {
   user.value = getStorage('user');
   if (!user.value) {
@@ -67,8 +65,9 @@ const reLogin = () => {
 }
 </script>
 
-<style scoped>
-/* 布局样式优化 */
+<!-- 关键：移除scoped，让样式全局生效（仅布局组件这么做） -->
+<style>
+/* 全局布局样式 */
 .sidebar {
   height: 100vh;
   color: #333;
@@ -105,7 +104,7 @@ const reLogin = () => {
   overflow-y: auto;
 }
 
-/* 菜单样式优化 */
+/* 菜单样式 */
 .el-menu-vertical-demo {
   height: 100%;
   border-right: none;
